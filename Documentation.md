@@ -21,6 +21,7 @@ Pixel wise signals to Spectra
 
 Double gaussian fit to be calibrated on signal of discrete number of electrons (one and two)
 
+### Major results
 Gainmap
 
 ## Post Calibration 
