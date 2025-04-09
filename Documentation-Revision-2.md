@@ -23,7 +23,6 @@ Converts raw `.bin` files to structured `.h5` files while applying initial prepr
 9. Virtual dataset creation to unify results from parallel processing files.
 
 10. Temporal averaging over frames for additional summary statistics.
-
 </details>
 
 
