@@ -55,7 +55,7 @@ analysis.calculate()
 
 </details>
 
-## Parameter File: 
+### Parameter File: 
 The analysis is configured through a parameter file `(.json)` that defines paths, resources, and analysis options. It must be passed to the `Default()` class during standard analysis.
 
 A minimal example looks like this:
@@ -97,7 +97,7 @@ A minimal example looks like this:
 
 </details>
 
-### Running a Full Analysis
+## Running a Full Analysis
 
 ```python
 from apantias import standard
