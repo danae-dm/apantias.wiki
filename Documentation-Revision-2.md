@@ -8,7 +8,7 @@ The main function used in this step is:
 from apantias import bin_to_h5
 
 bin_to_h5.create_data_file_from_bins(...)
-```markdown
+```
 <details>
 <summary>Details</summary>
 
@@ -38,7 +38,7 @@ from apantias import standard
 
 analysis = standard.Default("path/to/params.json")
 analysis.calculate()
-```markdown
+```
 <details>
 <summary>Details</summary>
 
@@ -80,7 +80,7 @@ A minimal example looks like this:
   "ext_noisemap": "",
   "polarity": -1
 }
-```markdown
+```
 <details> <summary>Notes</summary> <br>
 
     results_dir: Output folder for all generated .h5 files.
@@ -107,7 +107,7 @@ analysis = standard.Default("/path/to/params.json")
 
 # Run the analysis
 analysis.calculate()
-```markdown
+```
 # Project Structure
 
 ## 
