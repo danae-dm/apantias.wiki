@@ -89,8 +89,9 @@ A minimal example looks like this:
 - **data_h5_file**: Input file generated during the preprocessing step.
 - **darkframe_dset**: Optional HDF5 path to an external offset map.
 - **ext_offsetmap**, **ext_noisemap**: Use for reusing prior results.
-- **nframes_eval**, **thres_\***: Define filtering and detection behavior.
-- **polarity**: Use `-1` if your signal is negative-going (default for DEPFETs).
+- **nframes_eval**:
+- , **thres_\***: Sigma thresholds, sually set to 3, or 5.  
+- **polarity**: Use `-1` 
 
 </details>
 
