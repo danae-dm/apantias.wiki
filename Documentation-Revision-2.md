@@ -81,21 +81,19 @@ A minimal example looks like this:
   "polarity": -1
 }
 ```
-<details> <summary>Notes</summary> <br>
+<details>
+<summary>Notes</summary>
+<br>
 
-    results_dir: Output folder for all generated .h5 files.
-
-    data_h5_file: Input file generated during the preprocessing step.
-
-    darkframe_dset: Optional HDF5 path to an external offset map.
-
-    ext_offsetmap, ext_noisemap: Use for reusing prior results.
-
-    nframes_eval, thres_*: Define filtering and detection behavior.
-
-    polarity: Use -1 if your signal is negative-going (default for DEPFETs).
+- **results_dir**: Output folder for all generated `.h5` files.
+- **data_h5_file**: Input file generated during the preprocessing step.
+- **darkframe_dset**: Optional HDF5 path to an external offset map.
+- **ext_offsetmap**, **ext_noisemap**: Use for reusing prior results.
+- **nframes_eval**, **thres_\***: Define filtering and detection behavior.
+- **polarity**: Use `-1` if your signal is negative-going (default for DEPFETs).
 
 </details>
+
 
 ## Running a Full Analysis
 
