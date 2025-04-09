@@ -9,11 +9,18 @@ Before the common mode(CMD) correction is feasible, a offset correction of raw d
 
 Averaging of NReps and second offset correction
 
-Event filtering and clustering
+Event filtering and clustering. Event Tree structure
+
+Pre calibration data can be recorded once and applied on subsequent measurement data 
+
+### Major results
+Offset map, Noise map, CMD 
 
 ## Calibration 
 Pixel wise signals to Spectra
 
 Double gaussian fit to be calibrated on signal of discrete number of electrons (one and two)
+
+Gainmap
 
 ## Post Calibration 
