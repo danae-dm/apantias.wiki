@@ -1,5 +1,9 @@
 # APANTIAS
 
-The apantias software package performs a raw data analysis of 
+The apantias software package performs a raw data analysis of a frame based pixel detector, which provides signals for each of 64x64 pixels (in analogue digital units, ADU) in discrete time steps. The time step corresponds to one frame and reflects the 
 
-Revision 2.0.1
+## Pre Calibration
+
+## Calibration 
+
+## Post Calibration 
