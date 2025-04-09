@@ -1,31 +1,113 @@
 # Quick Useres Guide
 The full analysis run consists of two main steps: 
 ### 1. Preprocessing:
-Converts raw `.bin` files to structured `.h5` files while applying initial preprocessing, structuring and cleaning (handeled in `bin_to_h5.py`).  
-<details> <summary>Details </summary>
+Converts raw `.bin` files to structured `.h5` files while applying initial preprocessing, structuring and cleaning (handeled in `bin_to_h5.py`). 
+The main function used in this step is:
 
-1. Reading raw binary files in chunks based on available RAM.
+```python
+from apantias import bin_to_h5
 
-2. Frame detection using internal 65535 markers to identify valid frames.
+bin_to_h5.create_data_file_from_bins(...)
+```markdown
+<details>
+<summary>Details</summary>
 
-3. Reshaping into 4D arrays: (frames, columns, nreps, rows).
+<br>
 
-4. Averaging over repetitions (ignoring the first few if configured).
+1. **Reading** raw binary files in chunks based on available RAM.  
+2. **Frame detection** using internal 65535 markers to identify valid frames.  
+3. **Reshaping** into 4D arrays: `(frames, columns, nreps, rows)`.  
+4. **Averaging over repetitions** (ignoring the first few if configured).  
+5. **Offset subtraction** using either external dark frames or internal weighted averages.  
+6. **Common-mode correction** by subtracting the row-wise median (per frame).  
+7. **Statistical mapping**: mean, median, std, and slope over nreps.  
+8. **Normality testing** with the Shapiro-Wilk test over slices (optional).  
+9. **Virtual dataset creation** to unify results from parallel processing files.  
+10. **Temporal averaging** over frames for additional summary statistics.
 
-5. Offset subtraction using either external dark frames or internal weighted averages.
-
-6. Common-mode correction by subtracting the row-wise median (per frame).
-
-7. Statistical mapping: mean, median, std, and slope over nreps.
-
-8. Normality testing with the Shapiro-Wilk test over slices (optional).
-
-9. Virtual dataset creation to unify results from parallel processing files.
-
-10. Temporal averaging over frames for additional summary statistics.
 </details>
 
 
+### 2. Standard Analysis:
+
+Performs pixel-wise signal analysis on the preprocessed `.h5` dataset, including noise characterization, event detection, and gain estimation (handled in `standard.py`).
+The main function used in this step is:
+
+```python
+from apantias import standard
+
+analysis = standard.Default("path/to/params.json")
+analysis.calculate()
+```markdown
+<details>
+<summary>Details</summary>
+
+1. **Loading** the preprocessed `.h5` file from disk.
+2. **Slope fitting**: A linear model is fitted to the signal over repetitions for each pixel.
+3. **Bad slope masking**: Slopes are compared to a global distribution and masked if they exceed a configurable threshold.
+4. **Outlier detection**: Signal values are filtered based on Gaussian fit residuals to remove abnormal values.
+5. **Offset calculation**: A Gaussian is fitted to the remaining signal distribution to determine each pixel’s baseline.
+6. **Offset subtraction**: The offset map is subtracted from all signal values to normalize the baseline.
+7. **Common mode correction** (optional): A second-pass row-wise correction is applied.
+8. **Noise and signal map generation**: Pixel-wise mean, std, and Gaussian parameters are saved.
+9. **Event detection**: Pixels exceeding dynamic or fixed thresholds (based on local noise) are clustered into events.
+10. **Gain estimation**: A 2-Gaussian fit is performed on event histograms to estimate signal amplification per pixel.
+
+</details>
+
+## Parameter File: 
+The analysis is configured through a parameter file `(.json)` that defines paths, resources, and analysis options. It must be passed to the `Default()` class during standard analysis.
+
+A minimal example looks like this:
+
+```json
+{
+  "results_dir": "/absolute/path/to/output",
+  "data_h5_file": "/absolute/path/to/input/file.h5",
+  "darkframe_dset": "",
+
+  "available_cpus": 16,
+  "available_ram_gb": 64,
+
+  "custom_attributes": {},
+
+  "nframes_eval": [0, -1, 1],
+  "thres_bad_slopes": 3,
+  "thres_event_prim": 3,
+  "thres_event_sec": 3,
+
+  "ext_offsetmap": "",
+  "ext_noisemap": "",
+  "polarity": -1
+}
+```markdown
+<details> <summary>Notes</summary> <br>
+
+    results_dir: Output folder for all generated .h5 files.
+
+    data_h5_file: Input file generated during the preprocessing step.
+
+    darkframe_dset: Optional HDF5 path to an external offset map.
+
+    ext_offsetmap, ext_noisemap: Use for reusing prior results.
+
+    nframes_eval, thres_*: Define filtering and detection behavior.
+
+    polarity: Use -1 if your signal is negative-going (default for DEPFETs).
+
+</details>
+
+### Running a Full Analysis
+
+```python
+from apantias import standard
+
+# Load the parameter file
+analysis = standard.Default("/path/to/params.json")
+
+# Run the analysis
+analysis.calculate()
+```markdown
 # Project Structure
 
 ## 
