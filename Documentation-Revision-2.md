@@ -3,6 +3,7 @@ The full analysis run consists of two main steps:
 ### 1. Preprocessing:
 Converts raw `.bin` files to structured `.h5` files while applying initial preprocessing, structuring and cleaning (handeled in `bin_to_h5.py`).  
 <details> <summary>Details </summary>
+
 1. Reading raw binary files in chunks based on available RAM.
 
 2. Frame detection using internal 65535 markers to identify valid frames.
