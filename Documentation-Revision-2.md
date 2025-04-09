@@ -91,7 +91,7 @@ A minimal example looks like this:
 - **ext_offsetmap**, **ext_noisemap**: Use for reusing prior results.
 - **nframes_eval**: Specify the range of frames to process using [start, end, step]. Use -1 as the end value to include all available frames.
 - **thres_\***: Sigma thresholds used for identifying bad slopes, as well as for defining primary and secondary event detection levels. 
-usually set to 3, or 5.  
+Usually set to 3, or 5.  
 - **polarity**: Use `-1` 
 
 </details>
