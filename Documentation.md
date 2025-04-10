@@ -23,9 +23,11 @@ After the acquired data are reduced to a pyhsical shape of frames (one reading p
 Offset map, Noise map, CMD, EventTree, RawData Spectrum
 
 ## Calibration 
-Pixel wise signals to Spectra
+The calibration translates abritrary units of the ADC to one reference, of a calibration source (like 55Fe, or an LED). The calibration is usually done in eV (referencing to the energy of detected particles) or in the number of electrons and holes (the pyhsically collected signal). The calibration is done pixel wise by collecting singals for each pixel, fitting the peak and assuming a proper linearity to correlate the peak in ADU to a calibrated signals in electrons or eV. This gain or yield equals a direct proportional factor and thus assumes a proper offset correction and linearity.
 
-Double gaussian fit to be calibrated on signal of discrete number of electrons (one and two)
+In case RNDR of Double gaussian fit to be calibrated on signal of discrete number of electrons (one and two)
+
+The event Tree is translated to calibrated signals by...
 
 ### Major results
 Gainmap
