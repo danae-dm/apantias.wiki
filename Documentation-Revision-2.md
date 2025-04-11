@@ -122,6 +122,3 @@ apantias/
 ├── utils.py                 # Numerical/statistical utilities and parallel helpers
 └── version.py               # Version identifier
 <pre>
-
-
-## 
