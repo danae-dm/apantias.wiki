@@ -77,8 +77,7 @@ A minimal example looks like this:
   "thres_event_sec": 3,
 
   "ext_offsetmap": "",
-  "ext_noisemap": "",
-  "polarity": -1
+  "ext_noisemap": ""
 }
 ```
 <details>
@@ -92,7 +91,6 @@ A minimal example looks like this:
 - **nframes_eval**: Specify the range of frames to process using [start, end, step]. Use -1 as the end value to include all available frames.
 - **thres_\***: Sigma thresholds used for identifying bad slopes, as well as for defining primary and secondary event detection levels. 
 Usually set to 3, or 5.  
-- **polarity**: Use `-1` 
 
 </details>
 
@@ -109,5 +107,21 @@ analysis = standard.Default("/path/to/params.json")
 analysis.calculate()
 ```
 # Project Structure
+
+<pre>
+apantias/
+├── __init__.py              # Initialization for the package
+├── bin_to_h5.py             # Handles raw .bin to .h5 conversion + preprocessing
+├── standard.py              # Main analysis logic (slope filtering, event detection, gain)
+├── analysis.py              # Common-mode correction, slope fitting, event clustering
+├── file_io.py               # Read/write helpers for HDF5 and binary files
+├── params.py                # Parameter file parsing and validation
+├── display.py               # Plotting utilities (heatmaps, histograms, fit overlays)
+├── fitting.py               # Gaussian and linear fitting routines
+├── logger.py                # Logging configuration and formatting
+├── utils.py                 # Numerical/statistical utilities and parallel helpers
+└── version.py               # Version identifier
+<pre>
+
 
 ## 
