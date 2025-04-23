@@ -127,6 +127,5 @@ apantias/
 ├── display.py               # Plotting utilities (heatmaps, histograms, fit overlays)
 ├── fitting.py               # Gaussian and linear fitting routines
 ├── logger.py                # Logging configuration and formatting
-├── utils.py                 # Numerical/statistical utilities and parallel helpers
-└── version.py               # Version identifier
+└── utils.py                 # Numerical/statistical utilities and parallel helpers
 <pre>
