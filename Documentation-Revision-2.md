@@ -10,7 +10,6 @@ The full analysis run consists of two main steps:
 ### 1. Preprocessing:
 Converts raw `.bin` files to structured `.h5` files while applying initial preprocessing, structuring and cleaning (handeled in `bin_to_h5.py`). 
 The main function used in this step is:
-## Output: 
 
 ```python
 from apantias import bin_to_h5
@@ -101,7 +100,8 @@ A minimal example looks like this:
 Usually set to 3, or 5.  
 
 </details>
-
+## Output: 
+* Event list (tree)
 
 ## Running a Full Analysis
 
