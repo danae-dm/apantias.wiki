@@ -100,8 +100,6 @@ A minimal example looks like this:
 Usually set to 3, or 5.  
 
 </details>
-## Output: 
-* Event list (tree)
 
 ## Running a Full Analysis
 
