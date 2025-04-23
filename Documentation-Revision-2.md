@@ -102,10 +102,35 @@ Usually set to 3, or 5.
 </details>
 
 ### 3. Post Processing:
+Performs the analysis to output a standardized set of results such as histograms and maps by processing the event list generated in 2. Standard analysis. 
+
+### Parameter File (TBD): 
+The output results are specified by a parameter file `(.json)` that defines the historgrams and maps to be plotted. It makes use of the `Display()` class... 
+A minimal example looks like this:
+
+```json
+{...
+}
 
 ## Output: 
-* Event list (tree)
-
+1. Pre Processing
+* CMD 
+* Offset map
+* Noise map
+* Pixelwise spectra for:
+** Signals 
+** Slopes
+2. Standard Analysis
+* Event list (compatible with root tree format):
+** NSignals: Number of pixels (Int)
+** Signals: Signals of pixels (Array of Float)
+** Rows: Coordinates (Array of Int)
+** Cols: Coordinates (Array of Int)
+** Frame: Number of frame (Int)
+* Gain map
+3. Post Processing
+* Spectra:
+** 
 ## Running a Full Analysis
 
 ```python
