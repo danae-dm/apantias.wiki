@@ -1,8 +1,16 @@
-# Quick Useres Guide
+# Quick User Guide
+## Input: 
+APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
+Blocks of 66 values acquired in one point in time: 64 pixel data; Line key; Frame key:
+* Pixel data: hex 16 bit...
+* Line key:
+* Frame key: 
+## Functions:
 The full analysis run consists of two main steps: 
 ### 1. Preprocessing:
 Converts raw `.bin` files to structured `.h5` files while applying initial preprocessing, structuring and cleaning (handeled in `bin_to_h5.py`). 
 The main function used in this step is:
+## Output: 
 
 ```python
 from apantias import bin_to_h5
