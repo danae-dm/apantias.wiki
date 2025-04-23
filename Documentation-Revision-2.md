@@ -40,8 +40,7 @@ bin_to_h5.create_data_file_from_bins(...)
 <br>
 
 1. **Offset maps** Raw data offset, RNDR offset   
-2. **Noise map** using internal 65535 markers to identify valid frames.  
-(TBD)
+2. **Raw Noise map** ?? analytical SDV ?? (TBD)
 
 </details>
 
