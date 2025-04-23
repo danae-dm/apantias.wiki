@@ -34,6 +34,16 @@ bin_to_h5.create_data_file_from_bins(...)
 
 </details>
 
+<details>
+<summary>Output</summary>
+
+<br>
+
+1. **Offset maps** Raw data offset, RNDR offset   
+2. **Noise map** using internal 65535 markers to identify valid frames.  
+(TBD)
+
+</details>
 
 ### 2. Standard Analysis:
 
