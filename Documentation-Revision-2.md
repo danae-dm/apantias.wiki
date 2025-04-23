@@ -1,10 +1,10 @@
 # Quick User Guide
 ## Input: 
 APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
-Blocks of 66 values acquired in one point in time: 64 pixel data; Line key; Frame key:
-* Pixel data: hex 16 bit...
-* Line key:
-* Frame key: 
+Blocks of 67 values acquired in one point in time: 64 pixel data; Line key; Frame key:
+* Pixel data: unsigend integer in binary 16 bit for 64 pixels
+* Line/Frame key: 3 values first and second are unisgned integers to count lines as stored regardless uncomplete frames (as soon as second number reaches max, first one increments), thired value marks frame key at end of line max-1 and at end of frame max (max = 2**16)
+ 
 ## Functions:
 The full analysis run consists of two main steps: 
 ### 1. Preprocessing:
