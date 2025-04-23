@@ -119,8 +119,8 @@ A minimal example looks like this:
 * Offset map
 * Noise map
 * Pixelwise spectra for:
- * Signals 
- * Slopes
+* * Signals 
+* * Slopes
 2. Standard Analysis
 * Event list (compatible with root tree format):
 ** NSignals: Number of pixels (Int)
