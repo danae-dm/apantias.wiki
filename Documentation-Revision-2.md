@@ -5,6 +5,14 @@ The APANTIAS package is published on PyPi and can be installed with the command:
 ```
 pip install apantias
 ```
+This command will install the latest release. If you want a previous version or a beta version, list the verions with the command:
+```
+pip idex versions apantias
+```
+And install the version you want to with:
+```
+pip install your-package==1.2.3
+```
 ## Input: 
 APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
 Blocks of 67 values acquired in one point in time: 64 pixel data; Line key; Frame key:
