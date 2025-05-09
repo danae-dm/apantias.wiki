@@ -1,6 +1,10 @@
 # Quick User Guide
 ## Setup APANTIAS
 Its highly recommended to create a seperate Environment for APANTIAS to avoid dependency conflicts with other software. Use Conda or python .venv for this.
+The APANTIAS package is published on PyPi and can be installed with the command:
+```
+pip install apantias
+```
 ## Input: 
 APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
 Blocks of 67 values acquired in one point in time: 64 pixel data; Line key; Frame key:
