@@ -5,5 +5,5 @@ There is a test branch and a main branch, merging in any of the two requires a p
 When merging into main there is a GitHub Action set up, that automatically publishes the packages in PyPi.
 Bump the version number before merging, or else the upload to PyPi fails!
 
-The Code should follow PEP8 guidelines, i myself have installed the black formatter in VS Code.
-Type hints must be used, to remind me and check consistency i use Pylint in VS Code.
+The Code should follow PEP8 guidelines, using some formatting tool like the black formatter in VS Code is recommended.
+Type hints must be used, using a tool like Pylance in VS Code is recommended.
