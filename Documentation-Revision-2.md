@@ -31,7 +31,7 @@ conda activate /path/to/envs/myenv
 pip install apantias
 python -m ipykernel install --user --name myenv --display-name "myname"
 ```
-The apantias package already uses a lot of common packages (matplotlib, numpy,..). If you need more packages install them in the Conda Manager on JupyterHub.
+The apantias package already uses a lot of common packages (matplotlib, numpy,..). If you need more packages install them in the Conda Manager on JupyterHub. Note that apantias cannot be updated in the Conda Manager in JupyterHub, it must be done via pip.
 ## Input: 
 APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
 Blocks of 67 values acquired in one point in time: 64 pixel data; Line key; Frame key:
