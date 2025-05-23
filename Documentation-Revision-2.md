@@ -18,7 +18,9 @@ Pip automatically installs all packages APANTIAS needs.
 ## Setup on JupyterHub
 Since apantias benefits from multiple CPUs and needs a decent amount of RAM, running it locally is discouraged.
 A JupyterHub Server can be started [here](https://jupyterhub.vbc.ac.at/hub/home). It is hosted on the CLIP Server, a VPN connection is required. Documentation for the use of jupyterhub on clip: [https://docs.vbc.ac.at/books/scientific-computing/page/jupyterhub-on-clip](https://docs.vbc.ac.at/books/scientific-computing/page/jupyterhub-on-clip)
-Note that your JupyterHub server is running in a container, where your home folder on the CLIP cluster is mounted. For optimal speed it is recommended to use the scratch storage (see [https://docs.vbc.ac.at/books/scientific-computing/page/cbe-storage-users-guide](here))
+Note that your JupyterHub server is running in a container, where your home folder on the CLIP cluster is mounted. For optimal speed it is recommended to use the scratch storage (infos: [https://docs.vbc.ac.at/books/scientific-computing/page/cbe-storage-users-guide](https://docs.vbc.ac.at/books/scientific-computing/page/cbe-storage-users-guide)). To access folders outside your home folder, a symlink must be created.
+### Creating a Conda Environment on JupyterHub
+Follow this steps on the Login node of CLIP. Note that user.name is your CLIP-Username and myenv is the name of the environment you want to create.
 ## Input: 
 APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
 Blocks of 67 values acquired in one point in time: 64 pixel data; Line key; Frame key:
