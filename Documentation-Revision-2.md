@@ -10,6 +10,7 @@ This command will install the latest release. If you want a previous version or 
 pip index versions apantias
 ```
 And install the version you want to with:
+See 
 ```
 pip install your-package==1.2.3
 ```
