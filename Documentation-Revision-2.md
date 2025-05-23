@@ -1,6 +1,6 @@
 # Quick User Guide
 ## Setup APANTIAS
-Its highly recommended to create a seperate Environment for APANTIAS to avoid dependency conflicts with other software. Use Conda or python .venv for this.
+Its highly recommended to create a seperate Environment for APANTIAS to avoid dependency conflicts with other software. Use Conda or pythons .venv for this.
 The APANTIAS package is published on PyPi and can be installed with the command:
 ```
 pip install apantias
@@ -10,7 +10,7 @@ This command will install the latest release. If you want a previous version or 
 pip index versions apantias
 ```
 And install the version you want to with:
-See [Version History](https://github.com/shakamaran/apantias/wiki/Version-History)
+For infos regarding versions, see [Version History](https://github.com/shakamaran/apantias/wiki/Version-History)
 ```
 pip install your-package==1.2.3
 ```
