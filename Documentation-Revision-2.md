@@ -7,7 +7,7 @@ pip install apantias
 ```
 This command will install the latest release. If you want a previous version or a beta version, list the verions with the command:
 ```
-pip idex versions apantias
+pip index versions apantias
 ```
 And install the version you want to with:
 ```
