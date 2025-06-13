@@ -144,7 +144,23 @@ Usually set to 3, or 5.
 </details>
 
 ### 3. Post Processing:
-Performs the analysis to output a standardized set of results such as histograms and maps by processing the event list generated in 2. Standard analysis. 
+Performs the analysis to output a standardized set of results such as histograms and maps by processing the event list generated in 2. Standard analysis.
+
+### 4. Event Tree:
+The Event Tree is implemented using PyTables. It cannot be kept in memory and must be written to a .h5 file. The relevant functions for creating and querying the table are in the analysis module.
+
+The structure is as follows:
+
+*     signal_id: unique id for every signal thats part of an event
+*     event_id: unique id for an event
+*     no_signals: number of signals for that event
+*     frame
+*     row
+*     col
+*     value: Signal Value
+*     is_primary: True if added to Event because its over primary threshold
+*     is_secondary: True if added to Event because its over secondary threshold
+
 
 ### Parameter File (TBD): 
 The output results are specified by a parameter file `(.json)` that defines the historgrams and maps to be plotted. It makes use of the `Display()` class... 
