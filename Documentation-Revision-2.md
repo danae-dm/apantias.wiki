@@ -148,18 +148,20 @@ Performs the analysis to output a standardized set of results such as histograms
 
 ### 4. Event Tree:
 The Event Tree is implemented using PyTables. It cannot be kept in memory and must be written to a .h5 file. The relevant functions for creating and querying the table are in the analysis module.
+The Events are saved as rows. Every row represents a measurement of one Pixel. The columns are:
 
-The structure is as follows:
+* signal_id: unique id for every signal thats part of an event
+* event_id: unique id for an event
+* no_signals: number of signals for that event
+* frame
+* row
+* col
+* value: Signal Value
+* is_primary: True if added to Event because its over primary threshold
+* is_secondary: True if added to Event because its over secondary threshold
 
-*     signal_id: unique id for every signal thats part of an event
-*     event_id: unique id for an event
-*     no_signals: number of signals for that event
-*     frame
-*     row
-*     col
-*     value: Signal Value
-*     is_primary: True if added to Event because its over primary threshold
-*     is_secondary: True if added to Event because its over secondary threshold
+PyTables allows for fast querying using query strings. The functions provided in the analysis module return all values from a specified colum as a numpy array that match the query string.
+
 
 
 ### Parameter File (TBD): 
