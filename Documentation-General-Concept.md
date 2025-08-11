@@ -11,7 +11,7 @@ The Offset - CMD - Offset corrected data are whether furhter processed by determ
 
 After the acquired data are reduced to a pyhsical shape of frames (one reading per pixel) the noise values are applied as threshold (usually 3 or 5 sigma) to identify hits for each pixel. Hits of adjacent pixels are clustered to events. Thus every event consists of:
 * NSignals: The number of clustered pixels (intager)
-* Signal: The sum of signals of all involved pixels (foat)
+* Signal: The sum of signals of all involved pixels (float)
 * X [NSignals]: X coordinates of involved pixels (array of intagers)
 * Y [NSignals]: Y coordinates of involved pixels (array of intagers)
 * Signals [NSignals]: The signals of involved pixels (array of floats)
