@@ -19,12 +19,12 @@ Pip automatically installs all packages APANTIAS needs.
 Since apantias benefits from multiple CPUs and needs a decent amount of RAM, running it locally is discouraged.
 
 
-To access more ressources, aJupyterHub Server can be started [here](https://jupyterhub.vbc.ac.at/hub/home). It is hosted on the CLIP Server, a VPN connection is required. Documentation for the use of jupyterhub on clip: [https://docs.vbc.ac.at/books/scientific-computing/page/jupyterhub-on-clip](https://docs.vbc.ac.at/books/scientific-computing/page/jupyterhub-on-clip)
+To access more ressources, a JupyterHub Server can be started [here](https://jupyterhub.vbc.ac.at/hub/home). It is hosted on the CLIP Server, a VPN connection is required. Documentation for the use of jupyterhub on clip: [https://docs.vbc.ac.at/books/scientific-computing/page/jupyterhub-on-clip](https://docs.vbc.ac.at/books/scientific-computing/page/jupyterhub-on-clip)
 Note that your JupyterHub server is running in a container, where your home folder on the CLIP cluster is mounted. For optimal speed it is recommended to use the scratch storage (infos: [https://docs.vbc.ac.at/books/scientific-computing/page/cbe-storage-users-guide](https://docs.vbc.ac.at/books/scientific-computing/page/cbe-storage-users-guide)). To access folders outside your home folder, a symlink must be created.
 
 Before you proceed, make sure no other python module is loaded for you on the clip server, other than anaconda.
-### Creating a Conda Environment on JupyterHub
-Follow this steps on the Login node of CLIP. Note that user.name is your CLIP-Username and myenv is the name of the environment you want to create.
+### Creating an environment for Jupyterhub
+First, install the [uv package](https://github.com/astral-sh/uv) on your login node:
 ```
 conda create --prefix /users/user.name/.conda/envs/myenv python=3.13 jupyter
 conda activate /path/to/envs/myenv
