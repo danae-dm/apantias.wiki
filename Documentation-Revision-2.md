@@ -37,9 +37,9 @@ If the last version shows a version number, uv has been succesfully installed. n
 **This must be done from the terminal INSIDE the jupyterhub container**
 Start a Jupyterhub session and open a terminal.
 ```
-#create a venv in your home directory
+#create a venv in any folder in your home directory, i chose a hidden folder
 uv venv ~/.uv_venv/apantias --python 3.12
-#activate the new environment
+#activate the new environment, this has to match the chosen folder
 source ~/.uv_venv/apantias/bin/activate
 #install apantias
 uv pip install ipykernel apantias
@@ -47,7 +47,7 @@ uv pip install ipykernel apantias
 python -m ipykernel install --user --name "choose_a_name" --display-name "choose_a_display_name"
 #restart the jupytherhub instance, now the new kernel is available
 ```
-The path **~/.uv_venv/apantias** can be any folder. I chose a hidden folder.
+Note, that the current version of the Jupyterhub image doesnt support python 3.13 yet.
 ## Input: 
 APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
 Blocks of 67 values acquired in one point in time: 64 pixel data; Line key; Frame key:
