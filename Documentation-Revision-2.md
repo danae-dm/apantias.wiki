@@ -26,7 +26,7 @@ Before you proceed, make sure no other python module is loaded for you on the cl
 ### Creating a Conda Environment on JupyterHub
 Follow this steps on the Login node of CLIP. Note that user.name is your CLIP-Username and myenv is the name of the environment you want to create.
 ```
-conda create --prefix /users/user.name/.conda/envs/myenv python=3.11 jupyter
+conda create --prefix /users/user.name/.conda/envs/myenv python=3.13 jupyter
 conda activate /path/to/envs/myenv
 pip install apantias
 python -m ipykernel install --user --name myenv --display-name "myname"
