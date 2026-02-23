@@ -48,6 +48,7 @@ python -m ipykernel install --user --name "choose_a_name" --display-name "choose
 #restart the jupytherhub instance, now the new kernel is available
 ```
 Note, that the current version of the Jupyterhub image doesnt support python 3.13 yet.
+
 Update apantias: (run this INSIDE the container)
 ```
 source ~/uv_apantias/bin/activate
