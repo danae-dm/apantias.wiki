@@ -34,7 +34,7 @@ source $HOME/.bashrc
 uv --version
 ```
 If the last version shows a version number, uv has been succesfully installed. now we create an environment in the home directory. 
-**This must be done from the terminal INSIDE the jupyterhub container**
+**This must be done from the terminal INSIDE the jupyterhub container.**
 Start a Jupyterhub session and open a terminal.
 ```
 #create a venv in any folder in your home directory, i chose a hidden folder
