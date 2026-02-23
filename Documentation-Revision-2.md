@@ -24,14 +24,30 @@ Note that your JupyterHub server is running in a container, where your home fold
 
 Before you proceed, make sure no other python module is loaded for you on the clip server, other than anaconda.
 ### Creating an environment for Jupyterhub
-First, install the [uv package](https://github.com/astral-sh/uv) on your login node:
+First, install the [uv package](https://github.com/astral-sh/uv) **on your login node**:
 ```
-conda create --prefix /users/user.name/.conda/envs/myenv python=3.13 jupyter
-conda activate /path/to/envs/myenv
-pip install apantias
-python -m ipykernel install --user --name myenv --display-name "myname"
+#Install uv:
+curl -LsSf https://astral.sh/uv/install.sh | sh
+#update shell:
+source $HOME/.bashrc
+#check version:
+uv --version
 ```
-The apantias package already uses a lot of common packages (matplotlib, numpy,..). If you need more packages install them in the Conda Manager on JupyterHub. Note that apantias cannot be updated in the Conda Manager in JupyterHub, it must be done via pip.
+If the last version shows a version number, uv has been succesfully installed. now we create an environment in the home directory. 
+**This must be done from the terminal INSIDE the jupyterhub container**
+Start a Jupyterhub session and open a terminal.
+```
+#create a venv in your home directory
+uv venv ~/.uv_venv/apantias --python 3.12
+#activate the new environment
+source ~/.uv_venv/apantias/bin/activate
+#install apantias
+uv pip install ipykernel apantias
+#register custom kernel
+python -m ipykernel install --user --name "choose_a_name" --display-name "choose_a_display_name"
+#restart the jupytherhub instance, now the new kernel is available
+```
+The path **~/.uv_venv/apantias** can be any folder. I chose a hidden folder.
 ## Input: 
 APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
 Blocks of 67 values acquired in one point in time: 64 pixel data; Line key; Frame key:
