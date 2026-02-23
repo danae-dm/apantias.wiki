@@ -38,9 +38,9 @@ If the last version shows a version number, uv has been succesfully installed. n
 Start a Jupyterhub session and open a terminal.
 ```
 #create a venv in any folder in your home directory, i chose a hidden folder
-uv venv ~/.uv_venv/apantias --python 3.12
+uv venv ~/.any_folder --python 3.12
 #activate the new environment, this has to match the chosen folder
-source ~/.uv_venv/apantias/bin/activate
+source ~/.any_folder/bin/activate
 #install apantias
 uv pip install ipykernel apantias
 #register custom kernel
@@ -51,17 +51,17 @@ Note, that the current version of the Jupyterhub image doesnt support python 3.1
 
 Update apantias: (run this INSIDE the container)
 ```
-source ~/uv_apantias/bin/activate
+source ~/.any_folder/bin/activate
 uv pip install --upgrade apantias
 ```
 Add other packages: (run this INSIDE the container)
 ```
-source ~/uv_apantias/bin/activate
+source ~/.any_folder/bin/activate
 uv pip install package
 ```
 Install packages in editable mode (for devs): (run this INSIDE the container)
 ```
-source ~/uv_apantias/bin/activate
+source ~/.any_folder/bin/activate
 uv pip install -e ~/repo_path
 ```
 ## Input: 
