@@ -48,6 +48,21 @@ python -m ipykernel install --user --name "choose_a_name" --display-name "choose
 #restart the jupytherhub instance, now the new kernel is available
 ```
 Note, that the current version of the Jupyterhub image doesnt support python 3.13 yet.
+Update apantias: (run this INSIDE the container)
+```
+source ~/uv_apantias/bin/activate
+uv pip install --upgrade apantias
+```
+Add other packages: (run this INSIDE the container)
+```
+source ~/uv_apantias/bin/activate
+uv pip install package
+```
+Install packages in editable mode (for devs): (run this INSIDE the container)
+```
+source ~/uv_apantias/bin/activate
+uv pip install -e ~/repo_path
+```
 ## Input: 
 APANTIAS starts with an .bin input file, which stores the recorded values of pixels in the following format: 
 Blocks of 67 values acquired in one point in time: 64 pixel data; Line key; Frame key:
