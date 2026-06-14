@@ -17,12 +17,5 @@ Follow [PEP 440](https://www.python.org/dev/peps/pep-0440/) for versioning. For 
     1.2.3.dev1 (development version)
 
 
-The Code should follow PEP8 guidelines, using some formatting tool like the black formatter in VS Code is recommended.
-Type hints must be used, using a tool like Pylance in VS Code is recommended.
-
-Install the package in editable mode in conda:
-
-    conda activate myenv
-    cd /path/to/your/package
-    pip install -e .
+The Code should follow PEP8 guidelines, for development Ruff und Pylance are used.
 
