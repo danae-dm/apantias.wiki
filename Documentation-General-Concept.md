@@ -3,9 +3,20 @@
 The apantias software package performs a raw data analysis of a frame based pixel detector, which provides signals for each of 64x64 pixels (in analogue digital units, ADU) in discrete time steps. The time step corresponds to one frame and reflects the collection and storage of signal charges within each pixel of the **DEPFET** detector. At those Detectors, the signal is cleared within the readout process, done in a rolling shutter mode (with one row of 64 pixels read out in parallel) and one discreate time step equals the interval between two readouts. In the case of **RNDR-DEPFETs**, one signal is read out several times in order to reduce the noise by averaging the readings. The apantias software is able to analyze data with only one repetition as well as multiple repetition. 
 
 ## Pre Calibration
-The raw data is provided in a frame format with 67 entries per line corresponding to 64 16bit (unsinged int 16 bit) values of the signals of 64 pixels and followed by one frame/line key and two count values. One frame with just one reading thus has a format of 64x67 16 bit values. This format is modified by performing several readings (NRep) to (NRep*64)x67 16 bit values, i.o.w. the raw data format of a frame is stretched compared to its physical shape. 
+### Aquiring Raw Data
+The raw data is provided in a frame format with 67 entries per line corresponding to 64 16bit (unsinged int 16 bit) values of the signals of 64 pixels and followed by one frame/line key and two count values. One frame with just one reading thus has a format of 64x67 16 bit values. This format is modified by performing several readings (NRep) to (NRep*64)x67 16 bit values, i.o.w. the raw data format of a frame is stretched compared to its physical shape. The data is saved as a .bin file in uint16 format.
 
-Before the common mode(CMD) correction is feasible, a offset correction of raw data needs to be done, which considers the physical difference between each pixel. This is achieved by averaging (or taking a mean value of Gaussian fit) the signals of each pixel within several raw data frames. This way, an offset is assigned to each pixel and subtracted from the raw data value. The CMD correction takes into account the difference between each reading of the sensor (the difference w.r.t. time) and thus has to be done for each reading, regardless the repetitions. TBD: Difference of Mean and Median in one row of 64 pixels read out in parallel, assumption of less than half pixels with signals
+_TBD: The readout script will be modified to save the data in a structured format. Right now there is a helper script that converts the .bin file to numpy arrays. The key bits in there will become unnecessary and compression can reduce the memory footprint even further._
+
+### Offset Correction
+Before a common mode(CMD) correction is feasible, a offset correction of raw data is done, which considers the physical difference between each pixel. This is achieved by taking the median of the signals of each pixel within several raw data frames (usually all available frames). This way, an offset is assigned to each pixel and subtracted from the raw data value. 
+
+_TBD: Difference of Mean and Median in calculating the Offset. Also whether some "bad" frames or pixel should already be excluded in this step. Right now nothing is excluded so the median is used since its more robust regarding outliers._
+
+### Common Mode Correction
+After that, the CMD correction takes into account the difference between each reading of the sensor (the difference w.r.t. time) and thus has to be done for each reading, regardless the repetitions. Since one row is read at a time, the CMD-correction is performed for 64 values.
+
+
 
 The Offset - CMD - Offset corrected data are whether furhter processed by determining the noise (Std. Dev of readings of several frames) of each pixel or by averaging the readings according to the numner of repetitions (NReps). This reduces the raw data frame to a frame with a similar shape than the physical sensor. The averaged readings are subsequently as well used for noise determination. Those pre calibration data can be recorded once and applied on subsequent recorded data.
 
