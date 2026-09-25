@@ -19,3 +19,7 @@ Follow [PEP 440](https://www.python.org/dev/peps/pep-0440/) for versioning. For 
 
 The Code should follow PEP8 guidelines, for development Ruff und Pylance are used.
 
+X.YaN   # Alpha release
+X.YbN   # Beta release
+X.YrcN  # Release Candidate
+X.Y     # Final release
