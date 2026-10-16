@@ -13,13 +13,13 @@ Follow [PEP 440](https://www.python.org/dev/peps/pep-0440/) for versioning. For 
     X.YrcN  # Release Candidate
     X.Y     # Final release
 
-*Alpha (1.2.3a1)*
+*Alpha (1.2a1)*
 
   - Status: Early development / "Under Construction".
   - Purpose: The main goal is to test if the code runs and the core features exist.
   - Stability: High risk of bugs. You use this internally or with people who understand the code.
 
-*Beta (1.2.3b1)*
+*Beta (1.2b1)*
 
   - Status: Feature Complete / "Looking for Testers".
   - Purpose: The features are done, but the developers want external users to find bugs before the final release.
