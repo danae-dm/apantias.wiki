@@ -11,7 +11,9 @@ _TBD: The readout script will be modified to save the data in a structured forma
 
 ### Offset Correction
 Before a common mode(CMD) correction is feasible, a offset correction of raw data is done, which considers the physical difference between each pixel. This is achieved by taking the median of the signals of each pixel within several raw data frames (usually all available frames). This way, an offset is assigned to each pixel and subtracted from the raw data value.
-The offset is of shape (row_idx, nrep, col_idx).
+The offset is per pixel, of shape (row_idx, col_idx): the median is taken over
+frames and repetitions, so it broadcast-subtracts into the 4D frame array
+`(frames, row_idx, nrep, col_idx)` as `(1, row_idx, 1, col_idx)`.
 
 _TBD: Difference of Mean and Median in calculating the Offset. Also whether some "bad" frames or pixel should already be excluded in this step. Right now nothing is excluded so the median is used since its more robust regarding outliers._
 
