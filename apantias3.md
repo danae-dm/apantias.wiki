@@ -25,7 +25,9 @@ Raw values are 16-bit unsigned integers (ADU).
 
 ## High-level workflow
 
-1. **Convert raw binary data to HDF5** (`apantias.io.bin_to_h5`).
+1. **Prepare an HDF5 input file** with the raw 4-D detector data.
+   - The detector is planned to output HDF5 directly in the future.
+   - Until then, legacy `.bin` files can be converted with `apantias.io.bin_to_h5`, but this conversion will be phased out.
 2. **Run the standard analysis** (`apantias.standard.StandardAnalysis`).
    - This loads the HDF5 file, converts it to Zarr, and executes a Dask pipeline.
    - Outputs are saved as Zarr arrays and finally copied into one HDF5 archive.
@@ -186,7 +188,7 @@ Detects available CPUs and memory, respecting SLURM environment variables, cgrou
 
 ### `io` — input/output helpers
 
-- **`io.bin`** — `bin_to_h5`: parses raw `.bin` detector files and writes structured, compressed HDF5. Detects frame boundaries via sentinel values and reshapes the data into `(n_frames, n_rows, n_reps, n_cols)`.
+- **`io.bin`** — `bin_to_h5`: parses raw `.bin` detector files and writes structured, compressed HDF5. Detects frame boundaries via sentinel values and reshapes the data into `(n_frames, n_rows, n_reps, n_cols)`. This module is transitional; once the sensor outputs HDF5 directly it will no longer be needed.
 - **`io.hdf5`** — helpers for reading HDF5 datasets, auto-detecting single datasets, and splitting `file.h5/internal/path` references.
 - **`io.zarr`** — `h5_to_zarr`: copies an HDF5 dataset into a chunked, compressed Zarr v3 store, optionally applying `frames_range` and `nreps_range`. Also provides store inspection helpers.
 - **`io.paths`** — `AnalysisPaths`: defines all on-disk locations used by the standard analysis (raw data, intermediates, outputs).
