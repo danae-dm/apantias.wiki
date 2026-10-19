@@ -43,6 +43,8 @@ For most users, step 2 is the everyday operation; step 1 only needs to be rerun 
 
 The minimum recommended RAM is **2 GB per physical core**. If memory is tight, lower `frame.target_chunk_mb` in the settings.
 
+During execution Dask may log warnings about worker memory. Small warnings are normal and usually harmless, but if individual chunks are too large the cluster can run out of memory and crash. If that happens, reduce `frame.target_chunk_mb` and rerun.
+
 ## Quick start
 
 ### 1. Install and import
@@ -157,7 +159,9 @@ Creates and configures the local Dask cluster:
 - One worker per CPU, one thread per worker.
 - Sets per-worker memory limits from the configured RAM.
 - Forces NumPy/BLAS to single-threaded mode to avoid oversubscription.
-- Prints dashboard access information, including an SSH tunnel command for JupyterHub.
+- Prints an SSH tunnel command for the Dask dashboard.
+
+The printed SSH command is optional. It creates a tunnel so you can open the Dask dashboard in a local browser, which is useful for spotting bottlenecks or memory issues during a run.
 
 ### `preflight_check`
 
@@ -184,7 +188,15 @@ Collects the final Zarr outputs and the settings into a single HDF5 archive file
 
 ### `get_resources`
 
-Detects available CPUs and memory, respecting SLURM environment variables, cgroup limits, and system fallbacks. Used when `cpus: 0` or `ram_mb: 0` is set in the YAML.
+Detects available CPUs and memory when `cpus: 0` or `ram_mb: 0` is set in the YAML.
+
+On Linux HPC clusters it checks, in order:
+
+1. SLURM environment variables (`SLURM_CPUS_PER_TASK`, `SLURM_CPUS_ON_NODE`, `SLURM_MEM_PER_NODE`, `SLURM_MEM_PER_CPU`).
+2. Container cgroup memory limits.
+3. System fallbacks (`psutil`, `os.cpu_count`).
+
+On a plain Linux workstation it falls back to the physical core count and total RAM. It has not been tested on Windows.
 
 ### `io` — input/output helpers
 
@@ -230,3 +242,4 @@ Detects available CPUs and memory, respecting SLURM environment variables, cgrou
 - All tunable parameters belong in the settings object. Do not edit the pipeline code to change paths, ranges, or thresholds.
 - If a run crashes, check the preflight summary first. It prints the inferred shape and selected ranges before Dask starts.
 - For JupyterHub use, point `dask_temp` to fast scratch storage and keep the input/output files there as well.
+- APANTIAS has not been tested on Windows. Linux is the supported platform; HPC clusters running SLURM are explicitly handled.
