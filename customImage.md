@@ -109,22 +109,10 @@ For a specific beta release:
 uv pip install ipykernel apantias==3.0b2
 ```
 
-If the package name is `apptainer` rather than `apantias`, use:
-
-```bash
-uv pip install ipykernel apptainer
-```
-
 Install additional packages as required:
 
 ```bash
 uv pip install numpy scipy pandas matplotlib
-```
-
-For example:
-
-```bash
-uv pip install numpy pandas h5py scikit-learn
 ```
 
 All packages are installed into:
