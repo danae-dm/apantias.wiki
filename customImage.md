@@ -1,5 +1,23 @@
 # User guide: Python environments in JupyterHub
 
+## Getting started
+
+To start JupyterHub with your custom Singularity image:
+
+1. Go to [https://jupyterhub.vbc.ac.at/hub/home](https://jupyterhub.vbc.ac.at/hub/home)
+2. Check **"JupyterLab based on custom Singularity image"** in the dropdown at the top
+3. Enter the absolute path to your image. Images are stored at:
+
+   ```text
+   /eos/vbc/group/darkmatter/experiments/danae/jupyter_images
+   ```
+
+   The latest image (as of 23.10.26) is `jupyter-danae:1.0b3`.
+4. Enter your needed resources (CPU and RAM) and time
+5. Start your JupyterHub session
+
+Once your session is running, continue with the rest of this guide to set up your Python environment.
+
 ## Overview
 
 The JupyterHub container provides Python 3.12 and `uv`.
