@@ -16,6 +16,8 @@ To start JupyterHub with your custom Singularity image:
 4. Enter your needed resources (CPU and RAM) and time
 5. Start your JupyterHub session
 
+> **Important:** All commands in this guide must be run **inside the container** (from the JupyterHub terminal or an Apptainer/Singularity shell inside the container). Do **not** run them on the login node. A login-node environment may contain packages compiled against a different operating system and glibc version, which will cause errors inside the container.
+
 Once your session is running, continue with the rest of this guide to set up your Python environment.
 
 ## Overview
@@ -65,20 +67,10 @@ mkdir -p "$HOME/venvs"
 Create a new environment using Python from the container:
 
 ```bash
-uv venv \
-    --python /usr/bin/python3.12 \
-    "$HOME/venvs/jupyter_ap"
+uv venv --python /usr/bin/python3.12 "$HOME/venvs/jupyter_ap"
 ```
 
 The `--python /usr/bin/python3.12` option is important. It explicitly selects the Python supplied by the container.
-
-**Do not use:**
-
-```bash
-uv venv --python 3.12 "$HOME/venvs/jupyter_ap"
-```
-
-unless you have confirmed that `uv` selects the container's Python. The explicit path avoids ambiguity.
 
 ---
 
