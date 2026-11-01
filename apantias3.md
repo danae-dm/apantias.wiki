@@ -81,6 +81,18 @@ The archive step copies every output from Zarr into a single HDF5 file (`archive
 
 This removes the old "small vs. large" distinction from the pipeline declaration: the writer simply looks at how big each array is and picks an efficient layout. Tiny summary maps get single-chunk gzip compression; large 4-D corrected-data arrays get frame-oriented lzf chunks that can be streamed from the source Zarr store.
 
+### Branch-point memory budget
+
+Branch points are intermediate arrays that are reused by several downstream stages. In Dask that means they would otherwise be recomputed once per consumer, so the pipeline materialises them once. By default this is done in worker memory for small arrays and on disk for large arrays.
+
+To avoid many small persisted arrays accumulating and overrunning the workers, the `Pipeline` keeps an in-memory budget:
+
+- Each branch point must still be smaller than 25 % of the configured RAM to be persisted in memory at all.
+- The pipeline also tracks the **cumulative** size of all in-memory branch points and refuses to persist another one once the total would exceed 30 % of the configured RAM.
+- When the budget is exhausted, the branch point is written to Zarr and downstream stages read it back from disk.
+
+The 30 % figure is cluster-wide (30 % of `runtime.ram_mb`), which is a safe approximation because a persisted Dask array is split across workers. This prevents the "many small branch points" case from pushing workers into heavy spilling or restarts without disabling in-memory persistence entirely.
+
 ## Quick start
 
 ### 1. Install and import
