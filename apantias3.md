@@ -45,6 +45,42 @@ The minimum recommended RAM is **2 GB per physical core**. If memory is tight, l
 
 During execution Dask may log warnings about worker memory. Small warnings are normal and usually harmless, but if individual chunks are too large the cluster can run out of memory and crash. If that happens, reduce `frame.target_chunk_mb` and rerun.
 
+## Chunking and storage layout
+
+APANTIAS changes the chunk layout of the data several times during a run. Each layout is chosen to make the *next* operation efficient, and the only user-visible knob is `frame.target_chunk_mb` in the settings.
+
+### Raw input: from HDF5 to frame-chunked Zarr
+
+`h5_to_zarr` reads the input HDF5 dataset and writes it to `data.zarr/frame_chunked` as a Zarr v3 array. The chunk size along the frame axis is computed from `frame.target_chunk_bytes` so that each chunk is at most that size:
+
+```
+bytes_per_frame = n_rows * n_reps * n_cols * 2   # uint16
+chunk_size      = max(1, target_bytes // bytes_per_frame)
+```
+
+The outer shard shape is `(chunk_size, n_rows, n_reps, n_cols)`, while the inner chunk shape is `(chunk_size, 1, n_reps, n_cols)`. In other words, a shard covers a contiguous batch of frames, and within a shard the data is split into one chunk per row. This layout is efficient for the initial read from HDF5 (which is naturally frame-sequential) and for frame-wise operations later on.
+
+### Pixel-wise operations: rechunk to single-pixel chunks
+
+`rechunk_to_pixels` reorganises the frame-chunked array into `data.zarr/pixel_chunked` with chunk shape `(n_frames, 1, n_reps, 1)`. Each chunk now contains the full time series for exactly one spatial pixel: all frames, one row, all repetitions, one column.
+
+This layout is essential for pixel-wise statistics (median, per-pixel ranges, etc.) because a worker can compute the result for one pixel by reading a single chunk. It also makes parallel writes conflict-free: every task writes to a disjoint chunk.
+
+### Pipeline intermediates and final outputs
+
+The Dask pipeline declares every output in a `Pipeline` and stores branch-point arrays (such as `offset_corr`, `common_modes`, and `signals`) in `temp.zarr`. These arrays keep the chunk layout that Dask produces naturally, which is usually inherited from the pixel-chunked input or from the operations that produced them.
+
+Final outputs are written to their own Zarr arrays in `temp.zarr` with `da.store` just before archiving.
+
+### Final HDF5 archive
+
+The archive step copies every output from Zarr into a single HDF5 file (`archive.h5`). The chunk layout here is decided automatically by the writer from the same `frame.target_chunk_bytes` threshold:
+
+- If the total size of an output array is below the threshold, it is written as **one contiguous chunk** using `gzip`.
+- Otherwise it is **chunked along the first axis** so that each chunk stays below the threshold, using `lzf`.
+
+This removes the old "small vs. large" distinction from the pipeline declaration: the writer simply looks at how big each array is and picks an efficient layout. Tiny summary maps get single-chunk gzip compression; large 4-D corrected-data arrays get frame-oriented lzf chunks that can be streamed from the source Zarr store.
+
 ## Quick start
 
 ### 1. Install and import
@@ -222,7 +258,7 @@ On a plain Linux workstation it falls back to the physical core count and total 
 .bin  --bin_to_h5-->  .h5  --h5_to_zarr-->  data.zarr/frame_chunked
                           |
                           v
-                  temp.zarr/pixel_chunked
+                  data.zarr/pixel_chunked
                           |
                           v
             Dask pipeline (median, offset, common-mode,
