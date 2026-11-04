@@ -1,6 +1,6 @@
 # APANTIAS 3
 
-> Version 3 is a major rework. The pipeline is now built on **Dask** and **Zarr**, so intermediate and final results are stored on disk and processed in parallel instead of kept in memory. This page describes the current design as of the v3 beta series.
+> Version 3 is a major rework. The pipeline is now built on **Dask** and **Zarr**, so intermediate and final results are stored on disk and processed in parallel instead of kept in memory.
 
 APANTIAS analyses data from frame-based DEPFET pixel detectors used in the DANAE experiment at HEPHY Vienna. The detector reads out a sensor in rolling-shutter fashion: each frame contains several rows, each row contains many pixels, and for RNDR-DEPFETs each pixel is read out several times (repetitions) to reduce noise by averaging.
 
@@ -23,23 +23,31 @@ After structuring, data is stored as a 4-D array with shape
 
 Raw values are 16-bit unsigned integers (ADU).
 
+## Modular Architecture
+
+APANTIAS 3 uses a **modular** design where components are composed explicitly:
+
+- **Preflight validation** (`PreflightValidator`) validates configuration and input files before starting any heavy resources.
+- **Cluster management** (`runtime.cluster.init()`) starts a Dask cluster explicitly; this is separate from the pipeline.
+- **Pipeline execution** (`StandardPipeline`) runs the analysis stages on a provided Dask client.
+- Multiple pipelines can share the same validated settings and the same Dask client.
+
 ## High-level workflow
 
-1. **Prepare an HDF5 input file** with the raw 4-D detector data.
-   - The detector is planned to output HDF5 directly in the future.
-   - Until then, legacy `.bin` files can be converted with `apantias.io.bin_to_h5`, but this conversion will be phased out.
-2. **Run the standard analysis** (`apantias.standard.StandardAnalysis`).
-   - This loads the HDF5 file, converts it to Zarr, and executes a Dask pipeline.
-   - Outputs are saved as Zarr arrays and finally copied into one HDF5 archive.
+1. **Load settings** — `settings.load_config(Path("config.yaml"))`
+2. **Validate** — `PreflightValidator(config).validate()`
+3. **Start cluster** — `client, cluster = runtime.cluster.init(dask_temp, cpus, ram_mb)`
+4. **Run pipeline** — `StandardPipeline(config, client).run()`
+5. **Cleanup** — `client.close(); cluster.close()`
 
-For most users, step 2 is the everyday operation; step 1 only needs to be rerun when new raw `.bin` files arrive.
+For most users, steps 4 is the everyday operation; steps 1-3 prepare the environment.
 
 ## Why Dask and Zarr?
 
 - **Dask** splits the work into chunks that can run in parallel across CPU cores.
 - **Zarr** stores arrays in small, compressed chunks on disk, so the analysis does not have to fit into RAM.
 - The pipeline is *lazy*: it builds a task graph first and only computes results when needed. Final outputs are written once with `da.store`.
-- A local Dask cluster is created automatically; workers are limited to one thread each and get a per-worker memory limit based on the configured total RAM.
+- A local Dask cluster is created explicitly via `runtime.cluster.init()`; workers are limited to one thread each and get a per-worker memory limit based on the configured total RAM.
 
 The minimum recommended RAM is **2 GB per physical core**. If memory is tight, lower `frame.target_chunk_mb` in the settings.
 
@@ -81,18 +89,6 @@ The archive step copies every output from Zarr into a single HDF5 file (`archive
 
 This removes the old "small vs. large" distinction from the pipeline declaration: the writer simply looks at how big each array is and picks an efficient layout. Tiny summary maps get single-chunk gzip compression; large 4-D corrected-data arrays get frame-oriented lzf chunks that can be streamed from the source Zarr store.
 
-### Branch-point memory budget
-
-Branch points are intermediate arrays that are reused by several downstream stages. In Dask that means they would otherwise be recomputed once per consumer, so the pipeline materialises them once. By default this is done in worker memory for small arrays and on disk for large arrays.
-
-To avoid many small persisted arrays accumulating and overrunning the workers, the `Pipeline` keeps an in-memory budget:
-
-- Each branch point must still be smaller than 25 % of the configured RAM to be persisted in memory at all.
-- The pipeline also tracks the **cumulative** size of all in-memory branch points and refuses to persist another one once the total would exceed 30 % of the configured RAM.
-- When the budget is exhausted, the branch point is written to Zarr and downstream stages read it back from disk.
-
-The 30 % figure is cluster-wide (30 % of `runtime.ram_mb`), which is a safe approximation because a persisted Dask array is split across workers. This prevents the "many small branch points" case from pushing workers into heavy spilling or restarts without disabling in-memory persistence entirely.
-
 ## Quick start
 
 ### 1. Install and import
@@ -103,7 +99,7 @@ pip install apantias
 
 ```python
 from pathlib import Path
-from apantias import settings, standard
+from apantias import settings, preflight, runtime, pipelines
 ```
 
 ### 2. Create a settings file
@@ -120,7 +116,7 @@ You can also pass a path directly:
 config = settings.load_config(Path("my_config.yaml"))
 ```
 
-The settings object is a frozen `AppSettings`; all parameters live there and the analysis class owns one copy.
+The settings object is a frozen `AppSettings`; all parameters live there and the pipeline owns one copy.
 
 ### 3. Edit the YAML
 
@@ -137,9 +133,8 @@ frame:
 
 analysis:
   h5_file: data.h5         # input HDF5 file
-  zarr_data: data.zarr     # persistent raw-data Zarr store
   zarr_temp: temp.zarr     # temporary intermediate Zarr store
-  h5_archive: archive.h5    # final HDF5 archive
+  h5_archive: archive.h5   # final HDF5 archive
   ext_offset: null         # optional external offset map
   frames_range:
     start: 0
@@ -149,8 +144,6 @@ analysis:
     start: 0
     stop: -1
     step: 1
-  slope_threshold: 3
-  second_offset: true
 ```
 
 - `stop: -1` is resolved to the actual dataset size before the analysis starts.
@@ -159,34 +152,48 @@ analysis:
 ### 4. Run the standard analysis
 
 ```python
-analysis = standard.StandardAnalysis(config)
-analysis.run()
+from apantias import PreflightValidator, StandardPipeline
+
+# 1. Load and validate configuration
+config = settings.load_config(Path("default.yaml"))
+config = PreflightValidator(config).validate()
+
+# 2. Start Dask cluster (explicit, external to pipeline)
+client, cluster = runtime.cluster.init(
+    config.runtime.dask_temp,
+    cores=config.runtime.cpus,
+    ram_mb=config.runtime.ram_mb,
+)
+
+try:
+    # 3. Run pipeline (uses the provided client)
+    pipeline = StandardPipeline(config, client)
+    archived = pipeline.run()
+    print(f"Archived stages: {archived}")
+finally:
+    # 4. Cleanup
+    client.close()
+    cluster.close()
 ```
 
-`run()` performs the following steps:
-
-1. **Preflight checks** — validates the HDF5 file, infers frame dimensions, and checks ranges before starting Dask.
-2. **Starts a local Dask cluster** — configured from `runtime.cpus` and `runtime.ram_mb`.
-3. **Converts the input to Zarr** and rechunks it.
-4. **Executes the analysis pipeline** — offset correction, common-mode correction, slopes, etc.
-5. **Writes final outputs** to Zarr.
-6. **Archives** the outputs and the settings into the HDF5 archive.
-7. **Shuts down the cluster** and cleans temporary Zarr stores.
-
-`StandardAnalysis` also accepts a YAML path or no argument:
+Multiple pipelines can share the same validated `config` and the same `client`:
 
 ```python
-standard.StandardAnalysis("default.yaml")
-standard.StandardAnalysis()            # uses default.yaml in the working directory
+# Run multiple analyses with the same setup
+pipeline1 = StandardPipeline(config, client)
+pipeline1.run()
+
+pipeline2 = StandardPipeline(config, client)
+pipeline2.run()
 ```
 
 ### 5. Inspect results
 
 Use standard tools (`h5py`, `zarr`, `dask.array`) to read the archive or Zarr outputs. The final archive contains one HDF5 dataset per output plus a `settings` dataset with the YAML used for the run.
 
-## Module overview
+## Public modules
 
-### `settings`
+### `apantias.settings`
 
 Central typed configuration. Defines `AppSettings` with nested sections:
 
@@ -196,73 +203,51 @@ Central typed configuration. Defines `AppSettings` with nested sections:
 
 `RangeSpec(start, stop, step)` selects subsets of frames or repetitions. `load_config` validates the YAML, resolves auto-detected resources, and prints a summary.
 
-### `standard`
+### `apantias.preflight`
 
-Entry point for the standard analysis. `StandardAnalysis` wires the pipeline together: it validates settings, starts the Dask cluster, runs `h5_to_zarr`, builds the lazy Dask graph, saves final outputs, archives them, and cleans up. The detailed pipeline logic is documented separately.
+Validation utilities that run before any heavy computation starts:
 
-### `cluster`
+- `PreflightValidator` — validates configuration and input HDF5 file, infers frame dimensions, and reports all issues at once.
+- Returns an enriched `AppSettings` with resolved dimensions.
+- Does **not** start Dask or allocate any heavy resources.
 
-Creates and configures the local Dask cluster:
+### `apantias.runtime`
 
-- One worker per CPU, one thread per worker.
-- Sets per-worker memory limits from the configured RAM.
-- Forces NumPy/BLAS to single-threaded mode to avoid oversubscription.
-- Prints an SSH tunnel command for the Dask dashboard.
+Runtime environment helpers:
 
-The printed SSH command is optional. It creates a tunnel so you can open the Dask dashboard in a local browser, which is useful for spotting bottlenecks or memory issues during a run.
+- `runtime.cluster.init()` — starts a local Dask cluster with configured CPUs and RAM.
+- `runtime.resources.get_resources()` — auto-detects available CPUs and memory.
 
-### `preflight_check`
+### `apantias.pipelines`
 
-Validates everything before any heavy computation starts:
+Pipeline execution:
 
-- Checks that the input HDF5 file exists and contains exactly one 4-D dataset.
-- Infers the shape `(n_frames, n_rows, n_reps, n_cols)` from the dataset.
-- Validates `frames_range` and `nreps_range` against the dataset dimensions.
-- Checks the optional external offset map for correct shape and existence.
-- Prints a summary and returns an enriched `AppSettings` with resolved dimensions.
+- `StandardPipeline(config, client)` — runs the standard analysis pipeline on a Dask client.
+  - `client` is optional; if not provided, a local cluster is created and cleaned up internally.
+  - Each pipeline stage declares inputs, computation, and output path.
+  - Stages are executed in dependency order and written to Zarr.
 
-If validation fails, all detected problems are reported at once.
+### `apantias.storage`
 
-### `archive`
+I/O and storage management:
 
-Collects the final Zarr outputs and the settings into a single HDF5 archive file (`h5_archive`):
+- `storage.zarr` — HDF5-to-Zarr conversion, sharded encoding, store inspection.
+- `storage.hdf5` — final archive writer, offset map loaders.
+- `storage.paths` — on-disk layout definitions.
 
-- Reads already-computed outputs from disk — nothing is recomputed.
-- Stores each output as an HDF5 dataset.
-- Stores the full settings as a YAML string in the `settings` dataset.
-- Overwrites previous datasets on reruns.
+### `apantias.processing`
 
-`cleanup_temp` removes the temporary Zarr store.
+Statistical operations on Dask arrays:
 
-### `get_resources`
+- `processing.stats` — median, offset correction, common-mode correction, slope fitting, MSD, signals mean.
+- `processing.reductions` — `apply_pixelwise` for custom per-pixel reductions.
+- `processing.rechunk` — `rechunk_to_pixels` for pixel-wise layout.
 
-Detects available CPUs and memory when `cpus: 0` or `ram_mb: 0` is set in the YAML.
+### `apantias.inspect`
 
-On Linux HPC clusters it checks, in order:
+Debugging and inspection helpers:
 
-1. SLURM environment variables (`SLURM_CPUS_PER_TASK`, `SLURM_CPUS_ON_NODE`, `SLURM_MEM_PER_NODE`, `SLURM_MEM_PER_CPU`).
-2. Container cgroup memory limits.
-3. System fallbacks (`psutil`, `os.cpu_count`).
-
-On a plain Linux workstation it falls back to the physical core count and total RAM. It has not been tested on Windows.
-
-### `io` — input/output helpers
-
-- **`io.bin`** — `bin_to_h5`: parses raw `.bin` detector files and writes structured, compressed HDF5. Detects frame boundaries via sentinel values and reshapes the data into `(n_frames, n_rows, n_reps, n_cols)`. This module is transitional; once the sensor outputs HDF5 directly it will no longer be needed.
-- **`io.hdf5`** — helpers for reading HDF5 datasets, auto-detecting single datasets, and splitting `file.h5/internal/path` references.
-- **`io.zarr`** — `h5_to_zarr`: copies an HDF5 dataset into a chunked, compressed Zarr v3 store, optionally applying `frames_range` and `nreps_range`. Also provides store inspection helpers.
-- **`io.paths`** — `AnalysisPaths`: defines all on-disk locations used by the standard analysis (raw data, intermediates, outputs).
-- **`io._helpers`** — private helpers for chunk-size calculation, range resolution, and binary frame parsing.
-
-### `compute` — statistical operations on Dask arrays
-
-- **`compute.stats`** — pure Dask functions: median, offset correction, common-mode correction, slope fitting, mean squared deviation, mean signals. They take `da.Array` objects and return `da.Array` objects without writing to disk.
-- **`compute.materialize`** — `Materializer`: decides whether an intermediate array should be persisted in distributed memory or spilled to Zarr, based on a fraction of the configured RAM.
-- **`compute.reductions`** — `apply_pixelwise`: applies a user function to each pixel's time series independently, producing a 2-D map.
-
-### `transform`
-
-- **`transform.rechunk`** — `rechunk_to_pixels`: reorganizes the frame-chunked Zarr array so that each chunk contains all frames and all repetitions for a single spatial pixel (`chunk_shape = (n_frames, 1, n_reps, 1)`). This makes pixel-wise reductions efficient and conflict-free during parallel writes.
+- `inspect.h5` — print HDF5 file contents and metadata.
 
 ## Data flow summary
 
@@ -283,7 +268,7 @@ On a plain Linux workstation it falls back to the physical core count and total 
                     archive.h5
 ```
 
-`data.zarr` keeps the converted raw data; `temp.zarr` holds intermediates and final outputs. `temp.zarr` is removed after archiving unless something fails before cleanup.
+`data.zarr` keeps the converted raw data; `temp.zarr` holds intermediates and final outputs. `temp.zarr` is removed after archiving unless configured to keep it.
 
 ## Notes
 
