@@ -35,12 +35,16 @@ APANTIAS 3 uses a **modular** design where components are composed explicitly:
 ## High-level workflow
 
 1. **Load settings** — `settings.load_config(Path("config.yaml"))`
-2. **Validate** — `PreflightValidator(config).validate()`
-3. **Start cluster** — `client, cluster = runtime.cluster.init(dask_temp, cpus, ram_mb)`
-4. **Run pipeline** — `StandardPipeline(config, client).run()`
+2. **Validate** — `preflight.PreflightValidator(config).validate()`
+3. **Start cluster** — `client, cluster = runtime.cluster.init(dask_temp)`
+4. **Run pipeline** — `pipelines.StandardPipeline(config, client).run()`
 5. **Cleanup** — `client.close(); cluster.close()`
 
-For most users, steps 4 is the everyday operation; steps 1-3 prepare the environment.
+For most users, step 4 is the everyday operation; steps 1-3 prepare the environment.
+The cluster init auto-detects available resources (CPUs, memory) from SLURM, cgroup limits, or the system.
+
+Alternatively, cluster management can be delegated to the pipeline (step 3 skipped):  
+`pipelines.StandardPipeline(config).run()` — creates and cleans up a cluster internally.
 
 ## Why Dask and Zarr?
 
@@ -99,7 +103,7 @@ pip install apantias
 
 ```python
 from pathlib import Path
-from apantias import settings, preflight, runtime, pipelines
+from apantias import settings, preflight, pipelines, runtime
 ```
 
 ### 2. Create a settings file
@@ -124,9 +128,10 @@ The generated file has three sections. The most important fields for a first run
 
 ```yaml
 runtime:
-  cpus: 0                  # 0 = auto-detect
-  ram_mb: 0                # 0 = auto-detect
   dask_temp: /scratch-cbe/users/username/dask_temp  # fast, local scratch
+  dask_dashboard: false   # start Dask dashboard (adds startup overhead)
+  dask_nanny: true        # use nanny process per worker for auto-restart
+  min_worker_memory_mb: 4096  # minimum RAM per worker; workers auto-detected
 
 frame:
   target_chunk_mb: 100     # chunk size for raw uint16 data
@@ -134,8 +139,9 @@ frame:
 analysis:
   h5_file: data.h5         # input HDF5 file
   zarr_temp: temp.zarr     # temporary intermediate Zarr store
+  keep_zarr_temp: false    # keep temp.zarr after archiving (useful for debugging)
   h5_archive: archive.h5   # final HDF5 archive
-  ext_offset: null         # optional external offset map
+  ext_offset: null         # optional external offset map (zarr or HDF5 path)
   frames_range:
     start: 0
     stop: -1               # -1 means "until the end"
@@ -152,22 +158,19 @@ analysis:
 ### 4. Run the standard analysis
 
 ```python
-from apantias import PreflightValidator, StandardPipeline
+from apantias import preflight, pipelines, runtime
 
 # 1. Load and validate configuration
 config = settings.load_config(Path("default.yaml"))
-config = PreflightValidator(config).validate()
+config = preflight.PreflightValidator(config).validate()
 
 # 2. Start Dask cluster (explicit, external to pipeline)
-client, cluster = runtime.cluster.init(
-    config.runtime.dask_temp,
-    cores=config.runtime.cpus,
-    ram_mb=config.runtime.ram_mb,
-)
+#    Auto-detects CPUs and memory; use min_worker_memory_mb to set a floor.
+client, cluster = runtime.cluster.init(config.runtime.dask_temp)
 
 try:
     # 3. Run pipeline (uses the provided client)
-    pipeline = StandardPipeline(config, client)
+    pipeline = pipelines.StandardPipeline(config, client)
     archived = pipeline.run()
     print(f"Archived stages: {archived}")
 finally:
@@ -180,10 +183,10 @@ Multiple pipelines can share the same validated `config` and the same `client`:
 
 ```python
 # Run multiple analyses with the same setup
-pipeline1 = StandardPipeline(config, client)
+pipeline1 = pipelines.StandardPipeline(config, client)
 pipeline1.run()
 
-pipeline2 = StandardPipeline(config, client)
+pipeline2 = pipelines.StandardPipeline(config, client)
 pipeline2.run()
 ```
 
@@ -197,17 +200,19 @@ Use standard tools (`h5py`, `zarr`, `dask.array`) to read the archive or Zarr ou
 
 Central typed configuration. Defines `AppSettings` with nested sections:
 
-- `RuntimeSettings` — CPUs, RAM, Dask scratch directory.
-- `FrameSettings` — detector layout (`n_frames`, `n_rows`, `n_reps`, `n_cols`) and chunk size. Layout values are inferred from the HDF5 file at runtime.
-- `AnalysisSettings` — input/output paths, ranges, thresholds, and optional external offset.
+- `RuntimeSettings` — Dask temp directory, dashboard toggle, nanny toggle, minimum per-worker memory floor. Workers and core count are auto-detected at runtime.
+- `FrameSettings` — detector layout (`n_frames`, `n_rows`, `n_reps`, `n_cols`) and chunk size. Layout values are inferred from the HDF5 file at runtime (not stored in YAML).
+- `AnalysisSettings` — input/output paths, temp Zarr keep flag, external offset, frame/nreps ranges, and experimental fields (`slope_threshold`, `second_offset`, `raw_sign_flip`).
 
-`RangeSpec(start, stop, step)` selects subsets of frames or repetitions. `load_config` validates the YAML, resolves auto-detected resources, and prints a summary.
+`RangeSpec(start, stop, step)` selects subsets of frames or repetitions. `load_config` validates the YAML and prints a summary.
 
 ### `apantias.preflight`
 
 Validation utilities that run before any heavy computation starts:
 
 - `PreflightValidator` — validates configuration and input HDF5 file, infers frame dimensions, and reports all issues at once.
+- `PreflightContext` — shared state across validation checks (errors, dataset shape, etc.).
+- `PreflightError` — raised when validation fails.
 - Returns an enriched `AppSettings` with resolved dimensions.
 - Does **not** start Dask or allocate any heavy resources.
 
@@ -215,8 +220,8 @@ Validation utilities that run before any heavy computation starts:
 
 Runtime environment helpers:
 
-- `runtime.cluster.init()` — starts a local Dask cluster with configured CPUs and RAM.
-- `runtime.resources.get_resources()` — auto-detects available CPUs and memory.
+- `runtime.cluster.init(local_dir)` — starts a local Dask cluster. Resources (CPUs, memory) are auto-detected from SLURM environment, cgroup limits, or the system. Parameters: `min_worker_memory_mb` (floor per worker, default 4096), `dashboard` (default True), `use_nanny` (default True).
+- `runtime.get_resources()` — auto-detects available CPUs and memory (respects SLURM `SLURM_CPUS_PER_TASK`, `SLURM_MEM_PER_NODE`, `SLURM_MEM_PER_CPU`, and cgroup limits).
 
 ### `apantias.pipelines`
 
@@ -239,7 +244,7 @@ I/O and storage management:
 
 Statistical operations on Dask arrays:
 
-- `processing.stats` — median, offset correction, common-mode correction, slope fitting, MSD, signals mean.
+- `processing.stats` — `compute_median`, `compute_offset_corr`, `compute_common_modes`, `compute_slopes`, `compute_msd`, `compute_signals_mean`, `subtract`.
 - `processing.reductions` — `apply_pixelwise` for custom per-pixel reductions.
 - `processing.rechunk` — `rechunk_to_pixels` for pixel-wise layout.
 
@@ -247,7 +252,13 @@ Statistical operations on Dask arrays:
 
 Debugging and inspection helpers:
 
-- `inspect.h5` — print HDF5 file contents and metadata.
+- `inspect.h5` — `print_h5_contents`, `print_archive_summary`, `print_dataset_info`, `print_dataset_stats`, `read_dataset_slice`.
+
+### `apantias.fitting`
+
+Curve fitting utilities:
+
+- `fitting` — `fit_three_gaussian_mixture`, `fit_to_pixel_params`, `get_fitted_parameters`, `evaluate_pdf`, `log_likelihood`.
 
 ## Data flow summary
 

@@ -117,12 +117,8 @@ from apantias import settings, preflight, runtime, pipelines
 config = settings.load_config("default.yaml")
 config = preflight.PreflightValidator(config).validate()
 
-# 2. Start cluster
-client, cluster = runtime.cluster.init(
-    config.runtime.dask_temp,
-    cores=config.runtime.cpus,
-    ram_mb=config.runtime.ram_mb,
-)
+# 2. Start cluster (auto-detects CPUs and memory)
+client, cluster = runtime.cluster.init(config.runtime.dask_temp)
 
 try:
     # 3. Run pipeline
