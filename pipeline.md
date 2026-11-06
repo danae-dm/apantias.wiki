@@ -74,19 +74,21 @@ Each pipeline stage is defined by a `PipelineStage`:
 ```python
 @dataclass
 class PipelineStage:
-    name: str                    # Unique identifier (auto-generates output_path)
-    inputs: list[str]            # Upstream stages it depends on
+    name: str                    # Unique identifier for this stage
+    inputs: list[str]            # Upstream output names it depends on
     compute_fn: Callable         # How to compute the result
     description: str             # Metadata written to archive
+    output_name: str             # Name of the output dataset
     is_archived: bool            # Copy to HDF5 archive?
 ```
 
 ### Key Properties
 
-- **`name`**: Unique identifier. Output path is automatically `temp_root / name`
-- **`inputs`**: List of upstream stage names (e.g., `["signals"]`). Empty for stages that use raw data (written in Stage 0)
+- **`name`**: Unique identifier for this stage
+- **`inputs`**: List of upstream **output names** (e.g., `["signals"]`). Empty for stages that use raw data (written in Stage 0)
 - **`compute_fn`**: Function that computes the result. Takes `inputs` dict for stages with inputs, no args otherwise
 - **`description`**: Human-readable description written to HDF5 archive as metadata
+- **`output_name`**: Name used for the output dataset on disk and referenced by downstream stages
 - **`is_archived`**: If `True`, this stage's output is copied to the final HDF5 archive
 
 ## How It Works
@@ -149,10 +151,11 @@ print(f"Archived stages: {archived}")
 
 1. **Implement the computation** (if not already available)
 2. **Declare the stage** in `_declare_stages()`:
-   - `name`: Unique identifier (output path auto-generated)
-   - `inputs`: Upstream stages it depends on (empty if using raw data from Stage 0)
+   - `name`: Unique identifier for this stage
+   - `inputs`: Upstream **output names** it depends on (empty if using raw data from Stage 0)
    - `compute_fn`: How to compute the result
    - `description`: Metadata for archive
+   - `output_name`: Name of the output dataset
    - `is_archived`: Whether to copy to HDF5
 
 ### Example
@@ -164,8 +167,9 @@ def compute_new_stat(data: da.Array) -> da.Array:
 
 # Stage declaration
 PipelineStage(
-    name="new_stat",                        # Output: temp_root / "new_stat"
-    inputs=["signals"],                     # depends on signals stage
+    name="new_stat",                        # Unique stage name
+    output_name="new_stat",                 # Output: temp_root / "new_stat"
+    inputs=["signals"],                     # depends on "signals" output
     compute_fn=lambda inputs: compute_new_stat(inputs["signals"]),
     description="New statistical measure",
     is_archived=True,
