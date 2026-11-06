@@ -1,5 +1,7 @@
 # User guide: Python environments in JupyterHub
 
+> **⚠ Deprecated — CLIP cluster upgraded.** This guide is **no longer accurate** and should **not** be followed. The CLIP cluster has been upgraded and the Singularity/JupyterHub workflow described here is obsolete. Please follow the official CLIP documentation for up-to-date instructions.
+
 ## Getting started
 
 To start JupyterHub with your custom Singularity image:

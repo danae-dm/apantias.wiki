@@ -9,5 +9,5 @@ APANTIAS is a Python package for analysis of data from the DANAE experiment on H
 
 ## Additional Resources
 
-- **[customImage.md](customImage.md)** — Working with custom image data.
+- **[customImage.md](customImage.md)** — Working with custom image data. This is work in progress, since CLIP has had a overhaul. Custom igmages might not be needed anymore. Refer to the vbc documentation.
 - **[Developer-Notes.md](Developer-Notes.md)** — Development notes and internal architecture details.
